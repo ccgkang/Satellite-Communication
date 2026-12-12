@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walker Delta Constellation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#17191c;font-family:Arial,Helvetica,sans-serif}main{max-width:900px;margin:auto;padding:16px 14px 12px}h1{font-size:clamp(19px,3vw,24px);margin:0 0 22px;font-weight:700}.notation{text-align:center;font-size:clamp(20px,3.2vw,28px);margin:0 0 24px}.label,.metric-label{font-size:16px;color:#696b70}.controls{display:flex;gap:6px;margin:12px 0 22px;flex-wrap:wrap}button{font:inherit;min-width:44px;height:42px;border:0;background:transparent;border-radius:24px;color:#666;cursor:pointer}button:hover{background:#f6f6f6}button[aria-pressed=true]{background:#e9edf3;color:#16273b;font-weight:bold}button:focus-visible{outline:2px solid #437dbb;outline-offset:2px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}.metric-value{font-size:25px;font-weight:bold;margin-top:12px}svg{display:block;width:100%;height:auto;overflow:visible}.note{font-size:14px;line-height:1.5;color:#606773;margin:8px 0 0}.formula{color:#303b49;font-size:15px;margin:8px 0 0}.axistext{fill:#17191c;font-size:23px}.rowtext{fill:#17191c;font-size:25px}.gridline{stroke:#d9dce0;stroke-width:2;stroke-dasharray:7 8}.orbit{stroke:#98a9ba;stroke-width:3}.trail{stroke:#df9142;stroke-width:4;stroke-dasharray:12 9;fill:none;stroke-linejoin:round}.satwing{fill:#437dbb}.satbody{fill:#caa04e;stroke:#99722d;stroke-width:1.5}@media(max-width:480px){main{padding:12px 9px}.metric-label,.label{font-size:13px}.metric-value{font-size:20px}.controls{gap:2px}.note{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Walker Delta Constellation</h1>
+<div id="notation" class="notation" aria-live="polite">53° : 72 / 6 / 2</div>
+<div class="label" id="control-label">Inter-plane phasing parameter (F)</div>
+<div class="controls" id="controls" role="group" aria-labelledby="control-label">
+<button type="button" data-f="0" aria-pressed="false">0</button><button type="button" data-f="1" aria-pressed="false">1</button><button type="button" data-f="2" aria-pressed="true">2</button><button type="button" data-f="3" aria-pressed="false">3</button><button type="button" data-f="4" aria-pressed="false">4</button><button type="button" data-f="5" aria-pressed="false">5</button>
+</div>
+<div class="metrics" aria-live="polite"><div><div class="metric-label">RAAN spacing</div><div class="metric-value">60°</div></div><div><div class="metric-label">In-plane spacing</div><div class="metric-value">30°</div></div><div><div class="metric-label">Inter-plane phase</div><div class="metric-value" id="phase">10°</div></div></div>
+<svg id="diagram" viewBox="0 0 840 720" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">Satellite positions in six orbital planes</title><desc id="diagram-desc">Unwrapped orbital positions from zero to 120 degrees, measured from each plane's ascending node.</desc>
+<defs><g id="sat"><rect class="satwing" x="-25" y="-8" width="19" height="16" rx="1"/><rect class="satwing" x="6" y="-8" width="19" height="16" rx="1"/><rect class="satbody" x="-8" y="-12" width="16" height="24" rx="2"/></g><clipPath id="plotclip"><rect x="174" y="50" width="624" height="578"/></clipPath><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#555"/></marker></defs>
+<g id="grid"></g><g id="satellites"></g><g clip-path="url(#plotclip)"><path id="trail" class="trail"/></g>
+<line x1="174" y1="643" x2="818" y2="643" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="rowtext" x="486" y="695" text-anchor="middle">Argument of latitude (u)</text>
+</svg>
+<p class="formula" id="formula">Δu = 360° × F / T = 10°</p>
+<p class="note">Each row represents a different orbital plane, unwrapped into a straight line. Only the 0°–120° portion of each orbit is displayed. The orange dashed line tracks the same indexed satellite across adjacent planes; it is not an inter-satellite link.</p>
+</main>
+<script>
+'use strict';
+const T=72,P=6,S=T/P,step=360/S,limit=120,ns='http://www.w3.org/2000/svg';
+const x=a=>174+624*a/limit, y=p=>110+100*p;
+const grid=document.getElementById('grid'),satellites=document.getElementById('satellites'),trail=document.getElementById('trail');
+function svg(tag,attrs,parent){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;}
+function label(str,attrs,parent){const t=svg('text',attrs,parent);t.textContent=str;return t;}
+for(let a=0;a<=limit;a+=30){svg('line',{x1:x(a),y1:58,x2:x(a),y2:633,class:'gridline'},grid);label(a+'°',{x:x(a),y:30,'text-anchor':'middle',class:'axistext'},grid);}
+for(let p=0;p<P;p++){svg('line',{x1:x(0),x2:x(limit),y1:y(p),y2:y(p),class:'orbit'},grid);label('Plane '+(p+1),{x:12,y:y(p)+8,class:'rowtext'},grid);}
+function render(F){const phase=360*F/T;document.getElementById('notation').textContent=`53° : ${T} / ${P} / ${F}`;document.getElementById('phase').textContent=phase+'°';document.getElementById('formula').textContent=`Δu = 360° × ${F} / ${T} = ${phase}°`;
+for(const b of document.querySelectorAll('button[data-f]'))b.setAttribute('aria-pressed',String(Number(b.dataset.f)===F));
+satellites.replaceChildren();let points=[];
+for(let p=0;p<P;p++){for(let j=0;j<S;j++){const a=(p*phase+j*step)%360;if(a<=limit){svg('use',{href:'#sat',transform:`translate(${x(a)} ${y(p)})`},satellites);}}points.push(`${p===0?'M':'L'}${x(p*phase)} ${y(p)}`);}
+trail.setAttribute('d',points.join(' '));document.getElementById('diagram-desc').textContent=`Six orbital planes, 12 satellites per plane, 30 degrees in-plane spacing and ${phase} degrees of inter-plane phasing. Only 0 to 120 degrees are shown.`;
+}
+document.getElementById('controls').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)render(Number(b.dataset.f));});
+render(2);
+</script>
+</body>
+</html>
